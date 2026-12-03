@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Art Journey: Мандрівка художника</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --accent: #F59E0B;
+      --success: #10B981;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.15rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .star-count {
+      background: #FEF3C7;
+      color: #D97706;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #E2E8F0; color: var(--text); }
+    .btn-secondary:hover { background: #CBD5E1; }
+    .btn-accent { background: var(--accent); color: #FFFFFF; }
+    .btn-accent:hover { background: #D97706; }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 1. Вибір героя */
+    .hero-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      text-align: center;
+      max-width: 650px;
+      width: 100%;
+      border: 1px solid var(--border);
+    }
+    .hero-preview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .char-select {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .char-opt {
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .char-opt.selected {
+      border-color: var(--primary);
+      background: #EEF2FF;
+      color: var(--primary);
+    }
+    .input-name {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.15rem;
+      margin-bottom: 20px;
+      text-align: center;
+      outline: none;
+    }
+
+    /* 2. Пролог */
+    .comic-wrapper { max-width: 920px; text-align: center; }
+    .comic-img {
+      width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      border: 2px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    /* 3. Карта */
+    .map-container { position: relative; max-width: 1000px; width: 100%; }
+    .map-img {
+      width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      display: block;
+    }
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+      width: 100%;
+    }
+    .station-btn {
+      background: white;
+      border: 2px solid var(--border);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .station-btn:hover { border-color: var(--primary); }
+    .station-btn.completed { border-color: var(--success); background: #F0FDF4; }
+    .station-icon { font-size: 1.8rem; }
+
+    /* 4. Станція */
+    .station-shell {
+      width: 100%;
+      max-width: 980px;
+      background: white;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+    .station-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #EEF2FF;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      background: #F1F5F9;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      padding: 16px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab.active {
+      color: var(--primary);
+      background: white;
+      border-bottom-color: var(--primary);
+    }
+    .tab-content {
+      display: none;
+      padding: 24px;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .tab-content.active { display: flex; }
+
+    .word-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .word-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 2px;
+    }
+    .btn-speaker {
+      background: #EEF2FF;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .syllables {
+      display: flex;
+      gap: 8px;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      font-weight: bold;
+    }
+    .syl-red { color: #EF4444; }
+    .syl-blue { color: #2563EB; }
+    .syl-green { color: #10B981; }
+
+    .learn-img {
+      max-width: 640px;
+      width: 100%;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* Play */
+    .scramble-letters { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; justify-content: center; }
+    .letter-chip {
+      background: #EEF2FF;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      font-size: 1.8rem;
+      font-weight: bold;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .slots { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+    .slot {
+      width: 54px;
+      height: 54px;
+      border-bottom: 3px solid var(--text);
+      font-size: 1.8rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Create */
+    .art-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      width: 100%;
+      max-width: 820px;
+    }
+    .tools-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .tool-btn {
+      padding: 7px 14px;
+      background: #F1F5F9;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tool-btn:hover { background: #E2E8F0; }
+
+    .color-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 0 0 1px #CBD5E1;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .color-btn.active {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 3px var(--primary);
+    }
+
+    .stage-container {
+      position: relative;
+      width: 820px;
+      max-width: 100%;
+      aspect-ratio: 820 / 540;
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    #svg-host,
+    #svg-host svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .zone-part {
+      cursor: pointer;
+      stroke: #1E293B;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: fill 0.15s ease;
+    }
+    .zone-part:hover {
+      filter: brightness(0.92);
+    }
+
+    .detail-line {
+      stroke: #1E293B;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      pointer-events: none;
+    }
+
+    #stickers-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .draggable-badge {
+      position: absolute;
+      pointer-events: auto;
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 4px;
+      background: transparent;
+      border: 1.5px dashed transparent;
+      border-radius: 8px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .draggable-badge:active {
+      cursor: grabbing;
+    }
+
+    .draggable-badge:hover {
+      border-color: rgba(79, 70, 229, 0.55);
+    }
+
+    .draggable-badge .del-btn {
+      display: none;
+      cursor: pointer;
+      color: #FFFFFF;
+      background: #EF4444;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.75rem;
+      line-height: 18px;
+      text-align: center;
+      margin-left: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .draggable-badge:hover .del-btn {
+      display: inline-block;
+    }
+
+    /* Альбом і Сертифікат */
+    .cert-box {
+      border: 8px double var(--accent);
+      padding: 36px;
+      background: #FFFAF0;
+      border-radius: 20px;
+      max-width: 920px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      width: 100%;
+    }
+    .cert-title {
+      font-size: 2.4rem;
+      color: #92400E;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .cert-name {
+      font-size: 2.2rem;
+      color: var(--primary);
+      text-decoration: underline;
+      margin: 12px 0;
+      font-weight: bold;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+      width: 100%;
+    }
+    .gallery-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gallery-art-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 820 / 540;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .gallery-art-preview svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gallery-art-preview .draggable-badge {
+      pointer-events: none;
+      border-color: transparent !important;
+      transform: scale(0.42);
+      transform-origin: top left;
+    }
+    .gallery-art-preview .del-btn {
+      display: none !important;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body, main { background: white; padding: 0; margin: 0; }
+      .cert-box { border: 4px double var(--accent); box-shadow: none; width: 100%; max-width: 100%; }
+      .draggable-badge { border-color: transparent !important; }
+      .draggable-badge .del-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="user-badge">
+      <span>🎨 Art Journey</span>
+      <span id="nav-hero-name" style="font-weight: normal; color: var(--text-muted);"></span>
+    </div>
+    <div class="stats">
+      <div class="star-count">⭐ <span id="stars-val">0</span> / 24</div>
+      <button class="btn btn-secondary" onclick="showScreen('screen-map')">🗺️ Карта</button>
+      <button class="btn btn-secondary" onclick="showScreen('screen-cert')">🏆 Альбом і Сертифікат</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. ВИБІР ГЕРОЯ ТА ІМЕНІ -->
+    <section id="screen-hero" class="screen active">
+      <div class="hero-card">
+        <h1 style="font-size: 1.8rem; margin-bottom: 16px;">Ласкаво просимо до Art Journey!</h1>
+        <img src="images/select_screen.jpg" onerror="this.src='images/select_screen.png'" alt="Герої гри" class="hero-preview">
+        <p style="color: var(--text-muted); margin-bottom: 12px; font-weight: 600;">Оберіть свого персонажа:</p>
+        <div class="char-select">
+          <div class="char-opt selected" onclick="pickHero('Хлопець 👦', this)">Хлопець 👦</div>
+          <div class="char-opt" onclick="pickHero('Дівчина 👧', this)">Дівчина 👧</div>
+          <div class="char-opt" onclick="pickHero('Кіт 🐱', this)">Кіт 🐱</div>
+        </div>
+        <input type="text" id="player-name" class="input-name" placeholder="Введіть ім'я учня..." value="">
+        <button class="btn btn-accent" style="width: 100%; justify-content: center; font-size: 1.2rem; padding: 14px;" onclick="startGame()">
+          Розпочати подорож ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ПРОЛОГ -->
+    <section id="screen-prologue" class="screen">
+      <div class="comic-wrapper">
+        <h2 style="margin-bottom: 16px;">Запрошення на Міжнародний фестиваль мистецтв!</h2>
+        <img src="images/prologue.jpg" alt="Комікс-пролог" class="comic-img">
+        <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 20px;">
+          Ми вирушаємо до аеропорту, вивчаємо важливі англійські слова та збираємо свій перший мистецький альбом!
+        </p>
+        <button class="btn btn-accent" style="font-size: 1.1rem;" onclick="showScreen('screen-map')">
+          Відкрити карту маршруту ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. КАРТА -->
+    <section id="screen-map" class="screen">
+      <div class="map-container">
+        <img src="images/map.jpg" alt="Карта маршруту" class="map-img">
+        <div class="stations-grid" id="stations-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. ЕКРАН СТАНЦІЇ -->
+    <section id="screen-station" class="screen">
+      <div class="station-shell">
+        <div class="station-top-bar">
+          <div id="station-heading" style="font-weight: 800; color: var(--primary); font-size: 1.15rem;">1. Plane</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.9rem;" onclick="openStation(currentStationIndex - 1)" id="btn-prev-station">⬅ Попередня станція</button>
+            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.9rem;" onclick="openStation(currentStationIndex + 1)" id="btn-next-station">Наступна станція ➔</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('learn')">1. 👁️ Learn (Слово)</div>
+          <div class="tab" onclick="switchTab('play')">2. 🎮 Play (Гра зі звуком)</div>
+          <div class="tab" onclick="switchTab('create')">3. 🎨 Create (Розмальовка)</div>
+        </div>
+
+        <!-- 1. LEARN -->
+        <div id="tab-learn" class="tab-content active">
+          <div class="word-header">
+            <div class="word-title" id="st-word-en">PLANE</div>
+            <button class="btn-speaker" title="Прослухати вимову" onclick="speakCurrentWord()">🔊</button>
+          </div>
+          <div class="syllables" id="st-syllables"></div>
+          <div style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 16px;" id="st-word-ua">Літак</div>
+          <img id="st-img-learn" class="learn-img" src="" alt="">
+          <button class="btn" onclick="switchTab('play')">Перейти до гри ➔</button>
+        </div>
+
+        <!-- 2. PLAY -->
+        <div id="tab-play" class="tab-content">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; flex-wrap: wrap;">
+            <h3 style="margin: 0;">Склади англійське слово з літер:</h3>
+            <button class="btn btn-secondary" onclick="speakCurrentWord()" style="padding: 6px 14px; font-size: 0.95rem;">
+              🔊 Прослухати слово ще раз
+            </button>
+          </div>
+          <p style="color: var(--text-muted); margin-bottom: 16px;">Кожна правильно обрана літера озвучується!</p>
+          <div class="slots" id="letter-slots"></div>
+          <div class="scramble-letters" id="scramble-box"></div>
+          <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-secondary" onclick="resetPlayLetters()">Скинути літери</button>
+            <button class="btn btn-accent" id="btn-next-to-create" style="display:none;" onclick="switchTab('create')">Чудово! До розмальовки ➔</button>
+          </div>
+        </div>
+
+        <!-- 3. CREATE -->
+        <div id="tab-create" class="tab-content">
+          <h3 id="create-station-title" style="margin-bottom: 4px;">Розфарбуй свій малюнок: клікай на будь-яку ділянку!</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 12px;">
+            Оберіть колір і клацніть по ділянці. Написи та стікери додаються без рамки й вільно перетягуються мишкою (подвійний клік видаляє):
+          </p>
+
+          <div class="art-toolbar">
+            <div class="tools-row">
+              <div class="color-btn active" style="background: #38BDF8;" onclick="pickFillColor('#38BDF8', this)"></div>
+              <div class="color-btn" style="background: #2563EB;" onclick="pickFillColor('#2563EB', this)"></div>
+              <div class="color-btn" style="background: #EF4444;" onclick="pickFillColor('#EF4444', this)"></div>
+              <div class="color-btn" style="background: #10B981;" onclick="pickFillColor('#10B981', this)"></div>
+              <div class="color-btn" style="background: #F59E0B;" onclick="pickFillColor('#F59E0B', this)"></div>
+              <div class="color-btn" style="background: #8B5CF6;" onclick="pickFillColor('#8B5CF6', this)"></div>
+              <div class="color-btn" style="background: #EC4899;" onclick="pickFillColor('#EC4899', this)"></div>
+              <div class="color-btn" style="background: #94A3B8;" onclick="pickFillColor('#94A3B8', this)"></div>
+              <div class="color-btn" style="background: #334155;" onclick="pickFillColor('#334155', this)"></div>
+              <div class="color-btn" style="background: #FFFFFF;" onclick="pickFillColor('#FFFFFF', this)"></div>
+              <button class="tool-btn" onclick="resetSvgColors()">🔄 Очистити колір</button>
+            </div>
+
+            <div class="tools-row">
+              <input type="text" id="custom-text-input" placeholder="Введіть текст (наприклад: KHARKIV, FLIGHT 701)..." style="padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); width: 320px; max-width: 100%;">
+              <button class="btn btn-secondary" onclick="addTextBadge()">✍️ Додати напис</button>
+              <button class="tool-btn" onclick="addEmojiBadge('✈️')">✈️</button>
+              <button class="tool-btn" onclick="addEmojiBadge('⭐')">⭐</button>
+              <button class="tool-btn" onclick="addEmojiBadge('☀️')">☀️</button>
+              <button class="tool-btn" onclick="addEmojiBadge('☁️')">☁️</button>
+              <button class="tool-btn" onclick="addEmojiBadge('🧳')">🧳</button>
+              <button class="tool-btn" onclick="addEmojiBadge('🎟️')">🎟️</button>
+            </div>
+          </div>
+
+          <div class="stage-container" id="stage-container">
+            <div id="svg-host"></div>
+            <div id="stickers-layer"></div>
+          </div>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-accent" style="font-size: 1.1rem; padding: 12px 24px;" onclick="saveStudentArtwork(false)">
+              ✨ Зберегти в Альбом (+3 ⭐)
+            </button>
+            <button class="btn" id="btn-save-and-next" style="font-size: 1.1rem; padding: 12px 24px;" onclick="saveStudentArtwork(true)">
+              Зберегти і перейти до наступного етапу ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. СЕРТИФІКАТ ТА АЛЬБОМ -->
+    <section id="screen-cert" class="screen">
+      <div class="cert-box">
+        <div class="cert-title">Сертифікат мандрівника</div>
+        <p style="font-size: 1.1rem; color: #78350F;">Цим засвідчується, що юний художник і дослідник</p>
+        <div class="cert-name" id="cert-player-name">Учень</div>
+        <p style="font-size: 1.15rem; color: #78350F; line-height: 1.5;">
+          успішно завершив мистецьку мандрівку, вивчив усі терміни та створив власну унікальну виставку в <b>Альбомі мандрівника</b>!
+        </p>
+
+        <h3 style="margin: 28px 0 16px 0; color: #92400E; text-align: left; border-bottom: 2px dashed #F59E0B; padding-bottom: 8px;">
+          🎨 Виставка розфарбованих робіт учня:
+        </h3>
+
+        <div class="gallery-grid" id="cert-gallery"></div>
+
+        <div class="no-print" style="margin-top: 28px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+          <button class="btn btn-accent" onclick="window.print()">🖨️ Роздрукувати сертифікат</button>
+          <button class="btn btn-secondary" onclick="showScreen('screen-map')">Повернутися до карти</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "art_journey_state_v2";
+
+    const SCENE_SVGS = {
+      1: `
+        <svg viewBox="0 0 820 540">
+          <polygon class="zone-part" points="0,0 820,0 820,380 0,380" fill="#F8FAFC" />
+          <path class="zone-part" d="M 40,140 C 70,70 180,60 230,110 C 290,90 360,130 340,180 C 310,230 140,240 60,200 Z" fill="#FFFFFF" />
+          <path class="zone-part" d="M 450,120 C 510,50 640,50 710,95 C 770,85 810,135 790,190 C 740,240 580,240 460,190 Z" fill="#FFFFFF" />
+          <rect class="zone-part" x="35" y="240" width="35" height="140" fill="#E2E8F0" />
+          <polygon class="zone-part" points="25,240 80,240 68,210 37,210" fill="#CBD5E1" />
+          <rect class="zone-part" x="70" y="295" width="140" height="85" fill="#E2E8F0" />
+          <rect class="zone-part" x="80" y="310" width="30" height="20" fill="#94A3B8" />
+          <rect class="zone-part" x="120" y="310" width="30" height="20" fill="#94A3B8" />
+          <rect class="zone-part" x="160" y="310" width="30" height="20" fill="#94A3B8" />
+          <polygon class="zone-part" points="0,380 820,380 820,540 0,540" fill="#E2E8F0" />
+          <polygon class="zone-part" points="330,380 370,380 340,540 290,540" fill="#FFFFFF" />
+          <polygon class="zone-part" points="430,295 590,225 610,240 500,310" fill="#CBD5E1" />
+          <polygon class="zone-part" points="660,300 720,150 760,150 735,310" fill="#FFFFFF" />
+          <polygon class="zone-part" points="705,310 780,310 765,330 695,330" fill="#CBD5E1" />
+          <path class="zone-part" d="M 230,335 C 230,295 290,265 390,270 C 580,275 720,290 790,315 L 790,355 C 700,375 400,385 270,378 C 230,372 225,355 230,335 Z" fill="#FFFFFF" />
+          <path class="zone-part" d="M 250,320 Q 280,300 310,305 L 305,320 Q 275,315 250,320 Z" fill="#38BDF8" />
+          <circle class="zone-part" cx="350" cy="312" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="372" cy="313" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="394" cy="314" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="416" cy="315" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="438" cy="316" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="460" cy="317" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="482" cy="318" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="504" cy="319" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="526" cy="320" r="5" fill="#64748B" />
+          <circle class="zone-part" cx="548" cy="321" r="5" fill="#64748B" />
+          <polygon class="zone-part" points="470,330 620,375 560,390 420,360" fill="#FFFFFF" />
+          <ellipse class="zone-part" cx="540,390" rx="32" ry="20" fill="#CBD5E1" />
+          <ellipse class="zone-part" cx="520" cy="390" rx="12" ry="17" fill="#475569" />
+          <rect class="zone-part" x="355" y="375" width="6" height="40" fill="#334155" />
+          <circle class="zone-part" cx="352" cy="420" r="12" fill="#1E293B" />
+          <circle class="zone-part" cx="370" cy="420" r="12" fill="#1E293B" />
+          <line class="detail-line" x1="0" y1="380" x2="820" y2="380" stroke-width="2.5" />
+          <line class="detail-line" x1="100" y1="380" x2="0" y2="540" />
+          <line class="detail-line" x1="600" y1="380" x2="640" y2="540" />
+          <line class="detail-line" x1="485" y1="350" x2="590" y2="380" stroke-width="1.5" />
+        </svg>
+      `,
+      2: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="540" fill="#F8FAFC" />
+          <rect class="zone-part" x="90" y="70" width="640" height="390" rx="22" fill="#FFFFFF" />
+          <rect class="zone-part" x="130" y="105" width="560" height="75" rx="12" fill="#E2E8F0" />
+          <rect class="zone-part" x="130" y="210" width="350" height="210" rx="14" fill="#FFFFFF" />
+          <rect class="zone-part" x="510" y="210" width="180" height="210" rx="14" fill="#E2E8F0" />
+          <circle class="zone-part" cx="600" cy="290" r="45" fill="#FFFFFF" />
+          <polygon class="zone-part" points="582,272 622,290 582,308" fill="#94A3B8" />
+          <line class="detail-line" x1="160" y1="250" x2="450" y2="250" stroke-width="2.5" />
+          <line class="detail-line" x1="160" y1="295" x2="420" y2="295" stroke-width="2.5" />
+          <line class="detail-line" x1="160" y1="340" x2="440" y2="340" stroke-width="2.5" />
+          <line class="detail-line" x1="535" y1="370" x2="665" y2="370" stroke-width="2.5" />
+        </svg>
+      `,
+      3: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="330" fill="#F8FAFC" />
+          <rect class="zone-part" x="0" y="330" width="820" height="210" fill="#E2E8F0" />
+          <polygon class="zone-part" points="140,330 220,140 600,140 680,330" fill="#FFFFFF" />
+          <rect class="zone-part" x="260" y="175" width="300" height="55" rx="8" fill="#E2E8F0" />
+          <rect class="zone-part" x="200" y="255" width="90" height="75" fill="#CBD5E1" />
+          <rect class="zone-part" x="365" y="255" width="90" height="75" fill="#CBD5E1" />
+          <rect class="zone-part" x="530" y="255" width="90" height="75" fill="#CBD5E1" />
+          <polygon class="zone-part" points="60,330 120,110 155,110 140,330" fill="#CBD5E1" />
+          <polygon class="zone-part" points="95,110 180,110 165,80 110,80" fill="#94A3B8" />
+          <line class="detail-line" x1="0" y1="435" x2="820" y2="435" stroke-dasharray="24 14" stroke-width="3" />
+        </svg>
+      `,
+      4: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="540" fill="#F8FAFC" />
+          <rect class="zone-part" x="70" y="55" width="680" height="430" rx="20" fill="#1E293B" />
+          <rect class="zone-part" x="105" y="90" width="610" height="65" rx="10" fill="#334155" />
+          <rect class="zone-part" x="105" y="180" width="610" height="70" rx="8" fill="#FFFFFF" />
+          <rect class="zone-part" x="105" y="268" width="610" height="70" rx="8" fill="#E2E8F0" />
+          <rect class="zone-part" x="105" y="356" width="610" height="70" rx="8" fill="#FFFFFF" />
+          <line class="detail-line" x1="260" y1="180" x2="260" y2="426" stroke="#94A3B8" />
+          <line class="detail-line" x1="470" y1="180" x2="470" y2="426" stroke="#94A3B8" />
+          <line class="detail-line" x1="600" y1="180" x2="600" y2="426" stroke="#94A3B8" />
+        </svg>
+      `,
+      5: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="370" fill="#F8FAFC" />
+          <rect class="zone-part" x="0" y="370" width="820" height="170" fill="#E2E8F0" />
+          <rect class="zone-part" x="90" y="85" width="380" height="160" rx="16" fill="#FFFFFF" />
+          <line class="detail-line" x1="280" y1="85" x2="280" y2="245" />
+          <line class="detail-line" x1="90" y1="165" x2="470" y2="165" />
+          <rect class="zone-part" x="110" y="290" width="220" height="75" rx="14" fill="#CBD5E1" />
+          <rect class="zone-part" x="110" y="340" width="220" height="35" rx="8" fill="#94A3B8" />
+          <rect class="zone-part" x="450" y="290" width="220" height="75" rx="14" fill="#CBD5E1" />
+          <rect class="zone-part" x="450" y="340" width="220" height="35" rx="8" fill="#94A3B8" />
+          <circle class="zone-part" cx="560" cy="145" r="45" fill="#FFFFFF" />
+          <line class="detail-line" x1="560" y1="145" x2="560" y2="115" stroke-width="3" />
+          <line class="detail-line" x1="560" y1="145" x2="585" y2="145" stroke-width="3" />
+        </svg>
+      `,
+      6: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="390" fill="#F8FAFC" />
+          <rect class="zone-part" x="0" y="390" width="820" height="150" fill="#E2E8F0" />
+          <path class="zone-part" d="M 350,150 L 350,115 Q 350,100 365,100 L 455,100 Q 470,100 470,115 L 470,150" fill="none" stroke-width="6" />
+          <rect class="zone-part" x="230" y="150" width="360" height="230" rx="26" fill="#FFFFFF" />
+          <rect class="zone-part" x="275" y="150" width="24" height="230" fill="#E2E8F0" />
+          <rect class="zone-part" x="521" y="150" width="24" height="230" fill="#E2E8F0" />
+          <circle class="zone-part" cx="275" cy="390" r="18" fill="#334155" />
+          <circle class="zone-part" cx="545" cy="390" r="18" fill="#334155" />
+          <rect class="zone-part" x="95" y="235" width="110" height="145" rx="18" fill="#E2E8F0" />
+          <circle class="zone-part" cx="675" cy="325" r="55" fill="#FFFFFF" />
+        </svg>
+      `,
+      7: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="540" fill="#F8FAFC" />
+          <ellipse class="zone-part" cx="150" cy="185" rx="52" ry="82" fill="#FFFFFF" />
+          <ellipse class="zone-part" cx="150" cy="185" rx="34" ry="60" fill="#E2E8F0" />
+          <rect class="zone-part" x="310" y="110" width="95" height="240" rx="22" fill="#CBD5E1" />
+          <rect class="zone-part" x="285" y="330" width="225" height="65" rx="18" fill="#94A3B8" />
+          <rect class="zone-part" x="330" y="395" width="165" height="45" rx="12" fill="#64748B" />
+          <rect class="zone-part" x="540" y="275" width="165" height="22" rx="6" fill="#FFFFFF" />
+        </svg>
+      `,
+      8: `
+        <svg viewBox="0 0 820 540">
+          <rect class="zone-part" x="0" y="0" width="820" height="540" fill="#F8FAFC" />
+          <path class="zone-part" d="M 180,450 C 120,390 130,220 270,130 C 410,40 650,90 670,230 C 690,350 560,370 500,340 C 440,310 430,470 310,480 C 230,485 205,470 180,450 Z" fill="#FFFFFF" />
+          <ellipse class="zone-part" cx="560" cy="275" rx="55" ry="38" fill="#E2E8F0" />
+          <circle class="zone-part" cx="275" cy="200" r="28" fill="#F87171" />
+          <circle class="zone-part" cx="385" cy="145" r="28" fill="#FBBF24" />
+          <circle class="zone-part" cx="505" cy="155" r="28" fill="#34D399" />
+          <circle class="zone-part" cx="235" cy="315" r="28" fill="#60A5FA" />
+          <polygon class="zone-part" points="650,360 725,240 755,258 680,378" fill="#CBD5E1" />
+        </svg>
+      `
+    };
+
+    const STATIONS = [
+      { id: 1, title: "1. Plane", word: "PLANE", ua: "Літак", syllables: [{t: "PL", c: "syl-blue"}, {t: "ANE", c: "syl-red"}], card: "images/card_plane.jpg", icon: "🛫" },
+      { id: 2, title: "2. Ticket Office", word: "TICKET", ua: "Каса / Квиток", syllables: [{t: "TICK", c: "syl-green"}, {t: "ET", c: "syl-blue"}], card: "images/card_ticket_office.jpg", icon: "🎫" },
+      { id: 3, title: "3. Airport", word: "AIRPORT", ua: "Аеропорт", syllables: [{t: "AIR", c: "syl-blue"}, {t: "PORT", c: "syl-red"}], card: "images/card_airport.jpg", icon: "🏢" },
+      { id: 4, title: "4. Timetable", word: "FLIGHT", ua: "Розклад / Рейс", syllables: [{t: "FLI", c: "syl-red"}, {t: "GHT", c: "syl-blue"}], card: "images/card_timetable.jpg", icon: "🕐" },
+      { id: 5, title: "5. Waiting Room", word: "LOUNGE", ua: "Зала очікування", syllables: [{t: "LOU", c: "syl-green"}, {t: "NGE", c: "syl-blue"}], card: "images/card_waiting_room.jpg", icon: "🪑" },
+      { id: 6, title: "6. Luggage", word: "LUGGAGE", ua: "Багаж / Валіза", syllables: [{t: "LUG", c: "syl-blue"}, {t: "GAGE", c: "syl-red"}], card: "images/card_luggage.jpg", icon: "🧳" },
+      { id: 7, title: "7. Seat", word: "SEAT", ua: "Місце в салоні", syllables: [{t: "S", c: "syl-blue"}, {t: "EAT", c: "syl-red"}], card: "images/card_seat.jpg", icon: "💺" },
+      { id: 8, title: "8. Festival", word: "ART", ua: "Фестиваль мистецтв", syllables: [{t: "A", c: "syl-red"}, {t: "RT", c: "syl-blue"}], card: "images/card_festival.jpg", icon: "🎨" }
+    ];
+
+    let selectedHero = "Хлопець 👦";
+    let playerName = "Юний Художник";
+    let stars = 0;
+    let completedStations = new Set();
+    let currentStationIndex = 0;
+    let studentAlbum = [];
+
+    let currentFillColor = "#38BDF8";
+    let currentAnswer = [];
+    let targetWord = "";
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedHero,
+          playerName,
+          stars,
+          completedStations: Array.from(completedStations),
+          studentAlbum
+        }));
+      } catch (e) {}
+    }
+
+    function restoreState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.selectedHero) selectedHero = data.selectedHero;
+        if (data.playerName) {
+          playerName = data.playerName;
+          const inp = document.getElementById('player-name');
+          if (inp) inp.value = playerName;
+        }
+        if (typeof data.stars === "number") stars = data.stars;
+        if (Array.isArray(data.completedStations)) completedStations = new Set(data.completedStations);
+        if (Array.isArray(data.studentAlbum)) studentAlbum = data.studentAlbum;
+
+        document.getElementById('stars-val').innerText = stars;
+        document.getElementById('nav-hero-name').innerText = `| ${playerName} (${selectedHero})`;
+        document.getElementById('cert-player-name').innerText = playerName;
+        updateCertGallery();
+      } catch (e) {}
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const sc = document.getElementById(screenId);
+      if (sc) sc.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function pickHero(hero, el) {
+      selectedHero = hero;
+      document.querySelectorAll('.char-opt').forEach(opt => opt.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById('player-name').value.trim();
+      playerName = nameInput || "Юний Художник";
+      document.getElementById('nav-hero-name').innerText = `| ${playerName} (${selectedHero})`;
+      document.getElementById('cert-player-name').innerText = playerName;
+      persistState();
+      renderMapStations();
+      showScreen('screen-prologue');
+    }
+
+    function renderMapStations() {
+      const list = document.getElementById('stations-list');
+      list.innerHTML = "";
+      STATIONS.forEach((st, idx) => {
+        const isDone = completedStations.has(st.id);
+        const card = document.createElement('div');
+        card.className = `station-btn ${isDone ? 'completed' : ''}`;
+        card.onclick = () => openStation(idx);
+        card.innerHTML = `
+          <div class="station-icon">${st.icon}</div>
+          <div>
+            <div style="font-weight: 700;">${st.title}</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">${st.ua}</div>
+            <div style="font-size: 0.8rem; margin-top: 4px; color: ${isDone ? 'var(--success)' : '#D97706'}; font-weight: 600;">
+              ${isDone ? '✓ Пройдено (+3 ⭐)' : 'Почати ➔'}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function loadStationScene(stationId, savedRecord) {
+      const host = document.getElementById('svg-host');
+      const stickersLayer = document.getElementById('stickers-layer');
+      stickersLayer.innerHTML = "";
+
+      if (savedRecord && savedRecord.svgHtml) {
+        host.innerHTML = savedRecord.svgHtml;
+      } else {
+        host.innerHTML = SCENE_SVGS[stationId] || SCENE_SVGS[1];
+      }
+
+      host.querySelectorAll('.zone-part').forEach(part => {
+        part.onclick = () => fillZone(part);
+      });
+
+      if (savedRecord && savedRecord.stickersHtml) {
+        stickersLayer.innerHTML = savedRecord.stickersHtml;
+        stickersLayer.querySelectorAll('.draggable-badge').forEach(badge => {
+          attachDragEvents(badge);
+        });
+      }
+    }
+
+    function openStation(idx) {
+      if (idx < 0 || idx >= STATIONS.length) return;
+      currentStationIndex = idx;
+      const st = STATIONS[idx];
+
+      document.getElementById('station-heading').innerText = `${st.title} — ${st.ua}`;
+      document.getElementById('create-station-title').innerText = `Розфарбуй сцену «${st.title}»: клікай на будь-яку ділянку!`;
+      document.getElementById('btn-prev-station').disabled = idx === 0;
+      document.getElementById('btn-next-station').disabled = idx === STATIONS.length - 1;
+      document.getElementById('btn-save-and-next').innerText =
+        idx < STATIONS.length - 1 ? "Зберегти і перейти до наступного етапу ➔" : "Зберегти і відкрити Альбом 🏆";
+
+      document.getElementById('st-word-en').innerText = st.word;
+      document.getElementById('st-word-ua').innerText = st.ua;
+      document.getElementById('st-img-learn').src = st.card;
+
+      const sylContainer = document.getElementById('st-syllables');
+      sylContainer.innerHTML = "";
+      st.syllables.forEach(s => {
+        const span = document.createElement('span');
+        span.className = s.c;
+        span.innerText = s.t;
+        sylContainer.appendChild(span);
+      });
+
+      initPlayGame(st.word);
+      const existing = studentAlbum.find(a => a.stationId === st.id);
+      loadStationScene(st.id, existing);
+
+      switchTab('learn');
+      showScreen('screen-station');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', ['learn', 'play', 'create'][i] === tabName);
+      });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+    }
+
+    function speakWord(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function speakCurrentWord() {
+      const st = STATIONS[currentStationIndex];
+      speakWord(st.word);
+    }
+
+    function initPlayGame(word) {
+      targetWord = word;
+      currentAnswer = [];
+      document.getElementById('btn-next-to-create').style.display = 'none';
+
+      const slots = document.getElementById('letter-slots');
+      slots.innerHTML = "";
+      for (let i = 0; i < word.length; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.id = `slot-${i}`;
+        slots.appendChild(slot);
+      }
+
+      const scrambleBox = document.getElementById('scramble-box');
+      scrambleBox.innerHTML = "";
+      const letters = word.split('').sort(() => Math.random() - 0.5);
+
+      letters.forEach((l) => {
+        const chip = document.createElement('div');
+        chip.className = 'letter-chip';
+        chip.innerText = l;
+        chip.onclick = () => selectLetter(l, chip);
+        scrambleBox.appendChild(chip);
+      });
+    }
+
+    function selectLetter(letter, chipElement) {
+      if (currentAnswer.length >= targetWord.length) return;
+      if (chipElement.style.visibility === 'hidden') return;
+
+      chipElement.style.visibility = 'hidden';
+      const slotIndex = currentAnswer.length;
+      currentAnswer.push({ letter, chip: chipElement });
+      document.getElementById(`slot-${slotIndex}`).innerText = letter;
+
+      speakWord(letter);
+
+      if (currentAnswer.length === targetWord.length) {
+        checkPlayAnswer();
+      }
+    }
+
+    function resetPlayLetters() {
+      currentAnswer.forEach(item => item.chip.style.visibility = 'visible');
+      currentAnswer = [];
+      for (let i = 0; i < targetWord.length; i++) {
+        document.getElementById(`slot-${i}`).innerText = "";
+        document.getElementById(`slot-${i}`).style.color = "var(--text)";
+      }
+      document.getElementById('btn-next-to-create').style.display = 'none';
+    }
+
+    function checkPlayAnswer() {
+      const userStr = currentAnswer.map(a => a.letter).join('');
+      if (userStr === targetWord) {
+        for (let i = 0; i < targetWord.length; i++) {
+          document.getElementById(`slot-${i}`).style.color = "var(--success)";
+        }
+        document.getElementById('btn-next-to-create').style.display = 'inline-flex';
+        setTimeout(() => speakWord(targetWord), 300);
+      } else {
+        for (let i = 0; i < targetWord.length; i++) {
+          document.getElementById(`slot-${i}`).style.color = "#EF4444";
+        }
+        setTimeout(resetPlayLetters, 900);
+      }
+    }
+
+    function pickFillColor(hex, el) {
+      currentFillColor = hex;
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function fillZone(element) {
+      element.setAttribute("fill", currentFillColor);
+    }
+
+    function resetSvgColors() {
+      const st = STATIONS[currentStationIndex];
+      document.getElementById('svg-host').innerHTML = SCENE_SVGS[st.id] || SCENE_SVGS[1];
+      document.querySelectorAll('#svg-host .zone-part').forEach(part => {
+        part.onclick = () => fillZone(part);
+      });
+    }
+
+    function addTextBadge() {
+      const input = document.getElementById('custom-text-input');
+      const val = input.value.trim();
+      if (!val) return;
+      createDraggableBadge(
+        `<span style="font-size: 1.35rem; color: #1E293B; text-shadow: 0 0 4px #FFFFFF, 0 0 4px #FFFFFF;">${val}</span>`,
+        110,
+        110
+      );
+      input.value = "";
+    }
+
+    function addEmojiBadge(emoji) {
+      createDraggableBadge(
+        `<span style="font-size: 2.3rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));">${emoji}</span>`,
+        150,
+        140
+      );
+    }
+
+    function attachDragEvents(badge) {
+      const delBtn = badge.querySelector('.del-btn');
+      if (delBtn) {
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          badge.remove();
+        };
+      }
+
+      badge.ondblclick = function(e) {
+        e.stopPropagation();
+        badge.remove();
+      };
+
+      badge.onmousedown = function(e) {
+        if (e.target.classList.contains('del-btn')) return;
+        e.stopPropagation();
+
+        const box = document.getElementById('stage-container').getBoundingClientRect();
+        const badgeRect = badge.getBoundingClientRect();
+        const shiftX = e.clientX - badgeRect.left;
+        const shiftY = e.clientY - badgeRect.top;
+
+        function onMove(ev) {
+          let nx = ev.clientX - box.left - shiftX;
+          let ny = ev.clientY - box.top - shiftY;
+          const maxX = Math.max(0, box.width - badge.offsetWidth);
+          const maxY = Math.max(0, box.height - badge.offsetHeight);
+          nx = Math.max(0, Math.min(nx, maxX));
+          ny = Math.max(0, Math.min(ny, maxY));
+          badge.style.left = nx + 'px';
+          badge.style.top = ny + 'px';
+        }
+
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        }
+
+        document.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      };
+    }
+
+    function createDraggableBadge(content, initX, initY) {
+      const layer = document.getElementById('stickers-layer');
+      const badge = document.createElement('div');
+      badge.className = 'draggable-badge';
+      badge.style.left = initX + 'px';
+      badge.style.top = initY + 'px';
+      badge.title = "Перетягніть мишкою (подвійний клік — видалити)";
+      badge.innerHTML = `
+        ${content}
+        <span class="del-btn" title="Видалити">✕</span>
+      `;
+      attachDragEvents(badge);
+      layer.appendChild(badge);
+    }
+
+    function saveStudentArtwork(goNext) {
+      const st = STATIONS[currentStationIndex];
+      const svgEl = document.querySelector('#svg-host svg');
+      const svgClone = svgEl ? svgEl.outerHTML : "";
+      const stickersHtml = document.getElementById('stickers-layer').innerHTML;
+
+      if (!completedStations.has(st.id)) {
+        completedStations.add(st.id);
+        stars += 3;
+        document.getElementById('stars-val').innerText = stars;
+      }
+
+      const existing = studentAlbum.findIndex(a => a.stationId === st.id);
+      const record = {
+        stationId: st.id,
+        title: st.title,
+        ua: st.ua,
+        svgHtml: svgClone,
+        stickersHtml: stickersHtml
+      };
+
+      if (existing >= 0) {
+        studentAlbum[existing] = record;
+      } else {
+        studentAlbum.push(record);
+      }
+
+      persistState();
+      renderMapStations();
+      updateCertGallery();
+
+      if (goNext) {
+        if (currentStationIndex < STATIONS.length - 1) {
+          openStation(currentStationIndex + 1);
+        } else {
+          showScreen('screen-cert');
+        }
+      } else {
+        alert(`🎉 Роботу для станції "${st.title}" збережено в Альбом мандрівника!`);
+      }
+    }
+
+    function updateCertGallery() {
+      const gal = document.getElementById('cert-gallery');
+      gal.innerHTML = "";
+
+      studentAlbum.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        card.innerHTML = `
+          <div class="gallery-art-preview">
+            ${item.svgHtml || ""}
+            ${item.stickersHtml || ""}
+          </div>
+          <div style="font-weight: 700; font-size: 0.95rem; margin-top: 8px;">${item.title}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">${item.ua}</div>
+        `;
+        gal.appendChild(card);
+      });
+    }
+
+    window.onload = () => {
+      restoreState();
+      renderMapStations();
+    };
+  </script>
+</body>
+</html>
